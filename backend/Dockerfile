@@ -1,5 +1,5 @@
 # Stage 1: Build stage
-FROM node:18-alpine AS build
+FROM node:22-alpine AS build
 
 WORKDIR /usr/src/app
 
@@ -9,7 +9,7 @@ RUN npm install
 COPY . .
 
 # Stage 2: Production stage
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /usr/src/app
 
