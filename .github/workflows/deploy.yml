@@ -1,0 +1,85 @@
+name: Full-Stack CI/CD Pipeline
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-push:
+    name: Build & Push Images
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v2
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and Push Backend Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/inventory-backend:latest
+
+      - name: Build and Push Frontend Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./frontend
+          file: ./frontend/Dockerfile
+          push: true
+          tags: ${{ secrets.DOCKER_USERNAME }}/inventory-frontend:latest
+
+  deploy:
+    name: Deploy to EC2
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    steps:
+      - name: SSH and Restart System
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USERNAME }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            mkdir -p ~/inventory-app
+            cd ~/inventory-app
+            
+            # Dynamically create the docker-compose file for production to use Docker Hub images
+            cat << 'EOF' > docker-compose.yml
+            version: '3.8'
+            
+            services:
+              frontend:
+                image: ${{ secrets.DOCKER_USERNAME }}/inventory-frontend:latest
+                container_name: inventory-frontend
+                ports:
+                  - "80:80"
+                depends_on:
+                  - backend
+                restart: unless-stopped
+            
+              backend:
+                image: ${{ secrets.DOCKER_USERNAME }}/inventory-backend:latest
+                container_name: inventory-backend
+                ports:
+                  - "3000:3000"
+                environment:
+                  - PORT=3000
+                  - MONGO_URI=${{ secrets.MONGO_URI }}
+                restart: unless-stopped
+            EOF
+            
+            echo "Pulling latest images from Docker Hub..."
+            docker-compose pull
+            
+            echo "Restarting the entire system..."
+            docker-compose up -d
