@@ -92,5 +92,5 @@ jobs:
             
             echo "Restarting the entire system..."
             docker compose down || true
-            docker rm -f inventory-frontend inventory-backend 53edf2e138fa_inventory-backend || true
+            docker rm -f $(docker ps -a -q --filter name=inventory) || true
             docker compose up -d
