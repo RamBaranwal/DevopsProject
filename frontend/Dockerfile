@@ -10,7 +10,8 @@ COPY . .
 
 # Pass a build argument or rely on env var for backend connection if needed
 # For Vite, environment variables must start with VITE_
-# Example: ARG VITE_API_URL=http://your-ec2-ip:3000/api/products
+ARG VITE_API_URL
+ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
 # Stage 2: Serve the application with Nginx

@@ -39,6 +39,8 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKER_USERNAME }}/inventory-frontend:latest
           provenance: false
+          build-args: |
+            VITE_API_URL=http://${{ secrets.EC2_HOST }}:3000/api/products
 
   deploy:
     name: Deploy to EC2
