@@ -52,6 +52,11 @@ jobs:
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
+            # Install Docker Compose V2 Plugin if missing
+            mkdir -p ~/.docker/cli-plugins/
+            curl -sSL https://github.com/docker/compose/releases/download/v2.26.1/docker-compose-linux-x86_64 -o ~/.docker/cli-plugins/docker-compose
+            chmod +x ~/.docker/cli-plugins/docker-compose
+            
             mkdir -p ~/inventory-app
             cd ~/inventory-app
             
