@@ -81,7 +81,7 @@ jobs:
             EOF
             
             echo "Pulling latest images from Docker Hub..."
-            docker-compose pull
+            docker compose pull
             
             echo "Restarting the entire system..."
-            docker-compose up -d
+            docker compose up -d
