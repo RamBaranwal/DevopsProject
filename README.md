@@ -8,7 +8,7 @@
 Welcome! This repo contains a Dockerized full-stack Inventory application (backend + frontend) with a GitHub Actions CI/CD pipeline that builds images and deploys to an EC2 host.
 
 <p align="center">
-   <img src=".github/assets/box.svg" alt="Quick start box" />
+   <img src=".github/assets/image.png" alt="details" />
 </p>
 
 **Highlights:**
