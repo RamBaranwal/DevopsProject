@@ -1,3 +1,22 @@
+# Frontend — Inventory App
+
+This folder contains the Vite + React frontend for the Inventory App.
+
+Run locally:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Build (production):
+
+```bash
+npm run build
+```
+
+The repository root contains a Dockerfile to build a production image; the GitHub Actions workflow also builds and pushes that image to Docker Hub.
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
